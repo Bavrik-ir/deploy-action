@@ -1,0 +1,31 @@
+name: "Deploy on Bavrik"
+description: Deploy a Bavrik project and optionally wait for it to go live.
+branding:
+  icon: upload-cloud
+  color: gray-dark
+inputs:
+  token:
+    description: Bavrik workspace API token.
+    required: true
+  project:
+    description: Bavrik project ID.
+    required: true
+  api-url:
+    description: Bavrik API origin.
+    default: https://app.bavrik.ir
+  wait:
+    description: Wait for the deployment to go live or fail.
+    default: "true"
+  timeout-seconds:
+    description: Time limit for the trigger and status checks.
+    default: "300"
+outputs:
+  deployment-id:
+    description: ID of the deployment Bavrik created.
+  status:
+    description: Last deployment status returned by Bavrik.
+  url:
+    description: Public deployment URL when Bavrik provides one.
+runs:
+  using: node24
+  main: src/index.mjs
