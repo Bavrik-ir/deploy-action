@@ -1,5 +1,18 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 
+/** A newer deployment or a person can end this one; waiting longer would only run into the time limit. */
+const finished = ['live', 'failed', 'cancelled', 'superseded'];
+
+/** The server explains most refusals (quota, access) in `message`. Anything else in the body stays out of the log. */
+async function reason(response, token) {
+  try {
+    const { message } = await response.json();
+    return typeof message === 'string' ? ' ' + message.replaceAll(token, '***').replace(/[\x00-\x1f\x7f-\x9f]/g, ' ').slice(0, 300) : '';
+  } catch {
+    return '';
+  }
+}
+
 function publicUrl(value) {
   try {
     const url = new URL(value);
@@ -24,10 +37,10 @@ function result(deployment, project) {
 
 export async function deploy({
   token, project, apiUrl = 'https://app.bavrik.ir', wait = true,
-  timeoutSeconds = 300, pollIntervalMs = 2000, onUpdate = () => {},
+  timeoutSeconds = 900, pollIntervalMs = 2000, onUpdate = () => {},
 }) {
   if (!token || !project || ['.', '..'].includes(project)) {
-    throw new Error('Provide a Bavrik API token and a valid project ID.');
+    throw new Error('Provide a Bavrik API token and a valid project ID or slug.');
   }
   if (!Number.isInteger(timeoutSeconds) || timeoutSeconds < 1 || timeoutSeconds > 2147483) {
     throw new Error('timeout-seconds must be an integer from 1 to 2147483.');
@@ -53,8 +66,7 @@ export async function deploy({
       throw new Error('Could not reach the Bavrik API.');
     }
     if (!response.ok) {
-      await response.body?.cancel();
-      throw new Error('Bavrik API returned HTTP ' + response.status + '.');
+      throw new Error('Bavrik API returned HTTP ' + response.status + '.' + await reason(response, token));
     }
     return response.json();
   }
@@ -63,7 +75,7 @@ export async function deploy({
     const created = await request(path + '/deploy', { method: 'POST', body: '{}' });
     let current = result(created.deployment);
     onUpdate(current);
-    while (wait && !['live', 'failed'].includes(current.status)) {
+    while (wait && !finished.includes(current.status)) {
       await sleep(pollIntervalMs, undefined, { signal });
       const detail = await request(path);
       const deployment = detail.deployments?.find(({ id }) => id === current.id);

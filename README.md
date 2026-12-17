@@ -11,7 +11,7 @@ Deploy a Bavrik project from GitHub Actions. The action runs on Node.js 24 with 
 
 ## Usage
 
-Save a Bavrik workspace API token with deploy access as the GitHub Actions secret `BAVRIK_TOKEN`. Set the repository variable `BAVRIK_PROJECT_ID` to your Bavrik project ID.
+Save a Bavrik workspace API token with deploy access as the GitHub Actions secret `BAVRIK_TOKEN`. Set the repository variable `BAVRIK_PROJECT_ID` to your Bavrik project ID or slug.
 
 ```yaml
 name: Deploy
@@ -33,12 +33,12 @@ jobs:
 | Input | Default | Description |
 | --- | --- | --- |
 | `token` | Required | Workspace API token with deploy access. |
-| `project` | Required | Bavrik project ID. |
+| `project` | Required | Bavrik project ID or slug. |
 | `api-url` | `https://app.bavrik.ir` | Bavrik API origin. |
-| `wait` | `true` | Wait for `live` or `failed`. Set to `false` to return as soon as Bavrik accepts the deployment. |
-| `timeout-seconds` | `300` | Time limit for the trigger and any status checks. |
+| `wait` | `true` | Wait until the deployment is live or has ended. Set to `false` to return as soon as Bavrik accepts the deployment. |
+| `timeout-seconds` | `900` | Time limit for the trigger and any status checks. |
 
-Read `deployment-id`, `status`, and `url` from the step outputs. The URL is empty until Bavrik provides one. A deployment failure or timeout fails the step. The job summary shows the last status received.
+Read `deployment-id`, `status`, and `url` from the step outputs. The URL is empty until Bavrik provides one. A deployment that fails, is cancelled, is replaced by a newer one, or times out fails the step. The job summary shows the last status received.
 
 Run the local mock API tests with `node --test`.
 

@@ -51,6 +51,20 @@ test('enforces a deadline on a hung API', async (t) => {
   await assert.rejects(deploy({ ...options, timeoutSeconds: 1 }), /Timed out/);
 });
 
+test('stops when a newer deployment replaces this one', async (t) => {
+  const options = await mock(t, (req, res) => res.end(JSON.stringify(req.method === 'POST'
+    ? { deployment: { id: 'd1', status: 'queued' } }
+    : { deployments: [{ id: 'd1', status: 'superseded' }] })));
+  assert.equal((await deploy({ ...options, timeoutSeconds: 5 })).status, 'superseded');
+});
+
+test('shows the reason Bavrik gives, without the token', async (t) => {
+  const options = await mock(t, (_req, res) => {
+    res.writeHead(402).end(JSON.stringify({ error: 'quota', message: 'Limit reached for mock-token' }));
+  });
+  await assert.rejects(deploy(options), { message: 'Bavrik API returned HTTP 402. Limit reached for ***' });
+});
+
 test('keeps an API error body out of logs', async (t) => {
   const options = await mock(t, (_req, res) => {
     res.writeHead(403).end('mock-token');

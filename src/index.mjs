@@ -13,10 +13,11 @@ try {
     project: input('project'),
     apiUrl: input('api-url'),
     wait: wait === 'true',
-    timeoutSeconds: Number(input('timeout-seconds') ?? '300'),
+    timeoutSeconds: Number(input('timeout-seconds') ?? '900'),
     onUpdate: (deployment) => { latest = deployment; },
   });
   if (latest.status === 'failed') failure = 'Bavrik deployment failed.';
+  else if (['cancelled', 'superseded'].includes(latest.status)) failure = 'Bavrik deployment was ' + latest.status + '.';
 } catch (error) {
   failure = error.message;
 }

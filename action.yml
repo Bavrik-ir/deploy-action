@@ -8,7 +8,7 @@ inputs:
     description: Bavrik workspace API token.
     required: true
   project:
-    description: Bavrik project ID.
+    description: Bavrik project ID or slug.
     required: true
   api-url:
     description: Bavrik API origin.
@@ -18,7 +18,7 @@ inputs:
     default: "true"
   timeout-seconds:
     description: Time limit for the trigger and status checks.
-    default: "300"
+    default: "900"
 outputs:
   deployment-id:
     description: ID of the deployment Bavrik created.
